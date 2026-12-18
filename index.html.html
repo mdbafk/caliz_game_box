@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cali's Game Box</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff4d8d;--pur:#8a4fff;--red:#ff3b3b;--bg:#14061f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#2b0c46,var(--bg));color:#fff;font:600 16px Nunito,sans-serif;min-height:100vh;text-align:center;padding:12px}
+h1{font:2rem Pacifico,cursive;margin:8px;color:var(--pink)}main{max-width:480px;margin:auto}
+#mute{position:fixed;top:8px;right:8px;background:none;border:0;font-size:22px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:0;border-radius:18px;padding:18px 8px;font-size:34px;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;transition:.2s}
+.card b{font:800 14px Nunito}.card:active{transform:scale(.95)}.card i{position:absolute;top:6px;right:10px;font-size:16px}
+.c0{background:linear-gradient(135deg,#ff4d8d,#c2185b)}.c1{background:linear-gradient(135deg,#8a4fff,#5b2bd1)}.c2{background:linear-gradient(135deg,#ff3b3b,#b71c1c)}
+.c3{background:linear-gradient(135deg,#b36bff,#ff4d8d)}.c4{background:linear-gradient(135deg,#e91e63,#8a4fff)}.c5{background:linear-gradient(135deg,#444,#8a4fff)}
+.lock{filter:grayscale(1) brightness(.6)}
+.btn,.back{background:var(--pink);color:#fff;border:0;border-radius:24px;padding:10px 20px;margin:6px;font:800 16px Nunito;cursor:pointer}
+.back{background:#ffffff22;float:left}.opt{display:block;width:100%;background:var(--pur)}
+#modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}#modal[hidden]{display:none}
+.box{background:#2b0c46;border:2px solid var(--pink);border-radius:20px;padding:20px;max-width:380px;width:100%;max-height:90vh;overflow:auto}
+.rimg{max-width:100%;max-height:240px;border-radius:12px}
+.conf{position:fixed;top:-30px;z-index:20;animation:fall 3s linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+/* memory */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mc{aspect-ratio:1;perspective:400px;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transition:.4s;transform-style:preserve-3d}.fl .in{transform:rotateY(180deg)}
+.bk,.ft{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
+.bk{background:linear-gradient(135deg,var(--pur),var(--pink))}.ft{background:#fff3;transform:rotateY(180deg)}.ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* quest */
+.qm{display:grid;gap:2px;margin:8px 0}.q{aspect-ratio:1;background:#ffffff14;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px}.q.w{background:var(--pur)}
+.dp button{width:56px;height:48px;margin:2px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-size:20px}.dp div{display:flex;justify-content:center}
+/* scratch */
+.sc{position:relative;width:300px;height:300px;margin:10px auto}.sc canvas{position:absolute;inset:0;border-radius:16px;touch-action:none}
+.under{position:absolute;inset:0;border-radius:16px;background:#2b0c46;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.under img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.under p{position:relative;background:#000a;margin:0;padding:8px;width:100%}
+#hc{width:100%;max-width:320px;background:#ffffff10;border-radius:16px;touch-action:none}
+/* wordle */
+.wg div,.kb div{display:flex;justify-content:center;gap:4px;margin:4px}.wc{width:40px;height:40px;border:2px solid #fff4;border-radius:8px;display:flex;align-items:center;justify-content:center;font:800 20px Nunito}
+.wc.g{background:#2e9e4f}.wc.y{background:#c9a227}.wc.n{background:#555}.kb button{min-width:28px;height:42px;border:0;border-radius:6px;background:#ffffff30;color:#fff;font:800 14px Nunito}
+#music{position:fixed;top:8px;left:8px;background:none;border:0;font-size:22px;cursor:pointer;z-index:5}
+footer{margin:28px 0 8px;font:1.1rem Pacifico,cursive;color:var(--pink);opacity:.9}
+.fin{font:2rem Pacifico,cursive;color:var(--pink)}.wd{display:inline-block;margin:4px;padding:6px 14px;border-radius:20px;font-weight:800;background:linear-gradient(135deg,var(--pink),var(--pur));animation:pop 2s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.12)}}#dc{width:100%;max-width:320px;border-radius:16px;touch-action:none;background:#fff}
+</style></head><body>
+<button id="music" title="Theme song on/off">🎵</button><button id="mute" title="Sound effects on/off">🔊</button>
+<h1 id="t"></h1><p id="intro"></p>
+<main id="stage"></main><div id="modal" hidden></div>
+<footer>From Cali's lover 💜</footer>
+<script>
+/* =====================================================================
+   ✏️ CONFIG — THIS IS THE ONLY PART YOU NEED TO EDIT
+   PHOTOS: put your pictures in a folder called "images" next to this file
+   (images/m1.jpg ...). If a photo is missing, an emoji is shown instead.
+   ===================================================================== */
+const CONFIG={
+  // ✏️ Title and love message on the home screen
+  title:"Cali's Game Box",
+  intro:"YOO Cali! here 6 lil games made for you 💜",
+  // ✏️ true = games unlock one after another, false = all open
+  progressive:false,
+
+  // ✏️ THEME SONG: put your mp3 file in a folder called "music" and name it theme.mp3
+  // (you must provide the file yourself, I can't include the song)
+  music:"music/theme.mp3",
+
+  // ✏️ FINAL SCREEN (appears after ALL 6 games are finished)
+  finaleTitle:"I love you, Camilia ❤️",
+  finaleText:["✏️ Camilia I really enjoy having you in my life"," I hope you stay with me 💜","You are my Cutie Patootie xD."],
+  // ✏️ sensational words shown as bubbles
+  finaleWords:["M Cutie","Baby girl","BAE","M home","My Cali","M girl"],
+  finaleDraw:"Twikaa orsmly haja ya fannena hahaha 🎨 w mtnsech taamel capture w tabaathli💌",
+
+  // ✏️ FINAL MESSAGE shown after every game (+ optional photo: images/reward.jpg)
+  reward:{text:"I love you Camilia ❤️ Every moment with you is my favorite game.",photo:"images/reward.jpg"},
+
+  // ===== GAME 1: MEMORY MATCH (4 to 12 pairs) =====
+  // ✏️ img = your photo, emoji = backup, caption = text shown when she matches the pair
+  cardBack:"💜", // ✏️ card back design (any emoji)
+  memory:[
+    {img:"m1.jpg",emoji:"🌊",caption:"el Vue al bhar fl fac 🌊 ✏️ dima fl cadre ahna hahahaha"},
+    {img:"m2.jpg",emoji:"🏀",caption:"BASKEEET 🏀 ✏️ tetfaker eni naalem fyk tshoot ?"},
+    {img:"m3.jpg",emoji:"🥤",caption:"Chkobba fl buvette 🥤 ✏️ maynajmounechh xD"},
+    {img:"m4.jpg",emoji:"🏘️",caption:"First date f Sidi Bou 💙 ✏️ one of my fav memories"},
+    {img:"m5.jpg",emoji:"🐧",caption:"Cali Linux 😂 ✏️ must've been the wind"},
+    {img:"im6.jpg",emoji:"💖",caption:"✏️ What a couple bsraha haha"}
+    // ✏️ copy a line to add more pairs (max 12)
+  ],
+
+  // ===== GAME 2: QUIZ =====
+  // ✏️ q = question, a = answers (2 to 4), correct = index of the right answer (0 = first),
+  //    wrong = funny message when she's wrong. Add / delete / reorder lines freely.
+  quiz:[
+    {q:"Where did we have our first lesson as friends ?",a:["Algo amphi2","Macro A7","nsitt"],correct:0,wrong:"Think harder, Haloufa 😂"},
+    {q:"What is my favorite thing about you?",a:["Your smile","Your laugh","Your eyes","Everything"],correct:3,wrong:"Wrong, but I still love you!"},
+    {q:"What do I call you when I tease you?",a:["Ya Haloufa","Ya Sa77ara","Ya Whayda","All of them"],correct:3,wrong:"Ya whayda, try again!"},
+    {q:"Which operating system is your name?",a:["Windows","Cali Linux","macOS"],correct:1,wrong:"sudo love Cali xD 🐧"},
+    {q:"Who's m fav artist (free point)",a:["XXXtentacion","travis","Rabii prof l pg","Juice WRLD"],correct:3,wrong:"sehla aad 😂"},
+    // ✏️ write your own questions here
+  ],
+  quizMsg:["Hmm... we need more dates 😂","Not bad, Nousa GJ! 💜","You know me by heart Babyyy! ❤️"], // ✏️ low / medium / high score messages
+
+  // ===== GAME 3: LOVE QUEST =====
+  // MAP: # = wall, . = floor, P = start, 1-4 = memory spots, F = final heart (opens after all spots)
+  // ✏️ you can change the layout, keep every row the same length
+  quest:{
+    map:["#########",
+         "#P...1..#",
+         "#.##.##.#",
+         "#2.#...3#",
+         "#.##.##.#",
+         "#...4..F#",
+         "#########"],
+    // ✏️ title / text / photo for each spot
+    spots:{
+      1:{title:"IHEC beach view 🌊",text:"✏️ Awl mra we had a deep convo",img:"q1.jpg"},
+      2:{title:"Basketball court 🏀",text:"✏️ Awl shoota jebtha baad ma alemtek HAHA",img:"q2.jpg"},
+      3:{title:"Buvette 🥤",text:"✏️ chkobba bl 7ayyaa ! ",img:"q3.jpg"},
+      4:{title:"Sidi Bou 💙",text:"✏️CUTE HAHAHAHA ",img:"m6.jpg"}
+    }
+  },
+
+  // ===== GAME 4: SCRATCH & REVEAL =====
+  // ✏️ photo + message hidden under the scratch layer (add more lines for more rounds)
+  scratch:[
+    {img:"s1.jpg",msg:"✏️ l9loub hahahaha 😂💜😘"},
+    {img:"s2.jpg",msg:"✏️ the masterpiece 😘"}
+  ],
+
+  // ===== GAME 5: CATCH THE HEARTS =====
+  // ✏️ good / bad = emojis, speed 1-6, target = hearts to catch, lives
+  hearts:{good:"❤️",bad:"🧦",speed:3,target:15,lives:3},
+
+  // ===== GAME 6: WORD GAME =====
+  // ✏️ w = secret word (4 to 8 letters), hint = clue, msg = message revealed when found
+  words:[
+    {w:"LINUX",hint:"jeux de mot hlowwa🐧",msg:"Cali Linux forever 😂"},
+    {w:"NOUSSA",hint:"One of my nicknames for you",msg:"✏️ Message for Nousa 💜"},
+    {w:"HARBOUCHA",hint:"One of your cats'name",msg:"✏️ Our chkobbbaaa games 🥤"}
+  ]
+};
+/* ===================== END OF CONFIG — code below ===================== */
+
+const $=s=>document.querySelector(s),stage=$('#stage');
+let muted=false,AC,keyHandler=null,raf=0,done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('cali')||'[]'))}catch(e){}
+$('#t').textContent=CONFIG.title;$('#intro').textContent=CONFIG.intro;
+document.onkeydown=e=>keyHandler&&keyHandler(e);
+function stopLoop(){cancelAnimationFrame(raf);keyHandler=null}
+const beep=(f=600,d=.12)=>{if(muted)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+$('#mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊'};
+const img=(src,cls='')=>`<img class="${cls}" src="${src}" alt="" onerror="this.remove()">`;
+function confetti(){for(let i=0;i<40;i++){const s=document.createElement('span');s.className='conf';s.textContent=['💖','💜','❤️','✨'][i%4];s.style.cssText=`left:${Math.random()*100}vw;animation-delay:${Math.random()}s;font-size:${16+Math.random()*20}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),3500)}}
+function modal(html,label='OK',cb){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="box">${html}<br><button class="btn" id="ok">${label}</button></div>`;$('#ok').onclick=()=>{m.hidden=true;cb&&cb()}}
+function reward(i){confetti();beep(880,.4);done.add(i);try{localStorage.setItem('cali',JSON.stringify([...done]))}catch(e){}
+  modal(`${img(CONFIG.reward.photo,'rimg')}<h2>🎉</h2><p>${CONFIG.reward.text}</p>`,done.size>=6?'Open your final surprise 💌':'Back to games',()=>done.size>=6?finale():home())}
+
+const names=[["🃏","Memory Match"],["💌","How well do you know me?"],["🗺️","Love Quest"],["🎟️","Scratch & Reveal"],["💖","Catch the Hearts"],["🔤","Guess the Word"]];
+function home(){stopLoop();stage.innerHTML='<div class="grid">'+names.map((n,i)=>{const lock=CONFIG.progressive&&i>0&&!done.has(i-1);
+  return `<button class="card c${i} ${lock?'lock':''}" data-i="${i}">${lock?'🔒':n[0]}<b>${n[1]}</b>${done.has(i)?'<i>✔</i>':''}</button>`}).join('')+'</div>'+(done.size>=6?'<button class="btn" id="fin">💌 Final surprise</button>':'');
+  if($('#fin'))$('#fin').onclick=finale;
+  stage.querySelectorAll('.card').forEach(b=>b.onclick=()=>{if(b.classList.contains('lock'))return modal('Finish the previous game first 💕');openGame(+b.dataset.i)})}
+function openGame(i){stopLoop();stage.innerHTML='<button class="back">← Home</button><div style="clear:both"></div><div id="g"></div>';stage.querySelector('.back').onclick=home;[memory,quiz,quest,scratch,hearts,words][i]($('#g'))}
+
+/* 1. MEMORY */
+function memory(g){const c=CONFIG.memory.slice(0,12);const deck=[...c,...c].map(x=>({...x,id:c.indexOf(x)})).sort(()=>Math.random()-.5);
+  let a=null,lock=false,moves=0,m=0,t0=Date.now();
+  g.innerHTML='<p id="st">Moves: 0 · Time: 0s</p><div class="mg">'+deck.map((d,i)=>`<div class="mc" data-i="${i}"><div class="in"><div class="bk">${CONFIG.cardBack}</div><div class="ft">${d.emoji}${img(d.img)}</div></div></div>`).join('')+'</div>';
+  g.querySelectorAll('.mc').forEach(el=>el.onclick=()=>{if(lock||el.classList.contains('fl'))return;el.classList.add('fl');beep(500);if(!a){a=el;return}
+    moves++;$('#st').textContent=`Moves: ${moves} · Time: ${Math.round((Date.now()-t0)/1000)}s`;const x=deck[a.dataset.i],y=deck[el.dataset.i];
+    if(x.id===y.id){m++;beep(800);a=null;modal(`<p>${x.caption}</p>`,'💖',()=>{if(m===c.length)reward(0)})}
+    else{lock=true;const p=a;a=null;setTimeout(()=>{p.classList.remove('fl');el.classList.remove('fl');lock=false},800)}})}
+
+/* 2. QUIZ */
+function quiz(g){let i=0,s=0;const Q=CONFIG.quiz;(function show(){
+  if(i>=Q.length){const r=s/Q.length;g.innerHTML=`<h2>${s}/${Q.length}</h2><p>${CONFIG.quizMsg[r<.4?0:r<.8?1:2]}</p>`;setTimeout(()=>reward(1),1500);return}
+  const q=Q[i];g.innerHTML=`<h3>${i+1}/${Q.length} — ${q.q}</h3>`+q.a.map((a,k)=>`<button class="btn opt" data-k="${k}">${a}</button>`).join('');
+  g.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===q.correct;ok?(s++,beep(800)):beep(200,.3);modal(ok?'✅ Yes!':'❌ '+(q.wrong||'Nope!'),'Next',()=>{i++;show()})})})()}
+
+/* 3. LOVE QUEST */
+function quest(g){const M=CONFIG.quest.map,S=CONFIG.quest.spots,C=M[0].length,seen=new Set();let px=1,py=1;
+  M.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch=='P'){px=x;py=y}}));
+  function draw(){g.innerHTML=`<p>Memories found: ${seen.size}/${Object.keys(S).length}</p><div class="qm" style="grid-template-columns:repeat(${C},1fr)">`+
+    M.map((r,y)=>[...r].map((ch,x)=>`<div class="q ${ch=='#'?'w':''}">${x==px&&y==py?'🥰':/\d/.test(ch)?(seen.has(ch)?'💜':'⭐'):ch=='F'?'💌':''}</div>`).join('')).join('')+
+    '</div><div class="dp"><button data-d="u">▲</button><div><button data-d="l">◀</button><button data-d="d">▼</button><button data-d="r">▶</button></div></div>';
+    g.querySelectorAll('.dp button').forEach(b=>b.onclick=()=>mv(b.dataset.d))}
+  function mv(d){const nx=px+({l:-1,r:1}[d]||0),ny=py+({u:-1,d:1}[d]||0);if(!M[ny]||!M[ny][nx]||M[ny][nx]=='#')return;px=nx;py=ny;beep(300,.05);const ch=M[py][px];draw();
+    if(S[ch]&&!seen.has(ch)){seen.add(ch);const s=S[ch];modal(`<h3>${s.title}</h3>${img(s.img,'rimg')}<p>${s.text}</p>`,'💖',draw)}
+    else if(ch=='F'){seen.size<Object.keys(S).length?modal('Find all the ⭐ memories first! 💕'):reward(2)}}
+  keyHandler=e=>{const d={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'}[e.key];if(d){e.preventDefault();mv(d)}};draw()}
+
+/* 4. SCRATCH */
+function scratch(g){let i=0;(function show(){const S=CONFIG.scratch[i];
+  g.innerHTML=`<div class="sc"><div class="under">${img(S.img)}<p>${S.msg}</p></div><canvas width="300" height="300"></canvas></div><div id="sn"></div>`;
+  const cv=g.querySelector('canvas'),x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,300,300);gr.addColorStop(0,'#ff4d8d');gr.addColorStop(1,'#8a4fff');
+  x.fillStyle=gr;x.fillRect(0,0,300,300);x.font='24px Nunito';x.fillStyle='#fff';x.textAlign='center';x.fillText('Scratch me 💕',150,150);
+  let down=false,n=0;const sc=e=>{const r=cv.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc((e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height,22,0,7);x.fill();if(++n%10==0)check()};
+  cv.onpointerdown=e=>{down=true;sc(e)};cv.onpointermove=e=>down&&sc(e);cv.onpointerup=()=>down=false;
+  function check(){const d=x.getImageData(0,0,300,300).data;let c=0,t=0;for(let k=3;k<d.length;k+=160){t++;if(d[k]==0)c++}
+    if(c/t>.6){cv.remove();confetti();beep(900,.3);$('#sn').innerHTML=`<button class="btn" id="nx">${i+1<CONFIG.scratch.length?'Next ➜':'Finish 💖'}</button>`;$('#nx').onclick=()=>{i++;i<CONFIG.scratch.length?show():reward(3)}}}})()}
+
+/* 5. CATCH THE HEARTS */
+function hearts(g){const H=CONFIG.hearts;g.innerHTML='<p id="hs"></p><canvas id="hc" width="320" height="480"></canvas>';
+  const cv=$('#hc'),x=cv.getContext('2d');let bx=160,items=[],score=0,lives=H.lives,fr=0,over=false;
+  const mvTo=e=>{const r=cv.getBoundingClientRect();bx=(e.clientX-r.left)*320/r.width};cv.onpointermove=mvTo;cv.onpointerdown=mvTo;
+  keyHandler=e=>{if(e.key=='ArrowLeft')bx=Math.max(20,bx-25);if(e.key=='ArrowRight')bx=Math.min(300,bx+25)};x.textAlign='center';
+  (function loop(){if(over)return;fr++;if(fr%Math.max(15,45-H.speed*5)==0)items.push({x:20+Math.random()*280,y:-20,bad:Math.random()<.3});
+    x.clearRect(0,0,320,480);x.font='34px serif';x.fillText('🧺',bx,470);
+    items.forEach(o=>{o.y+=H.speed+1;x.fillText(o.bad?H.bad:H.good,o.x,o.y);
+      if(o.y>435&&o.y<475&&Math.abs(o.x-bx)<35){o.dead=1;if(o.bad){lives--;beep(180,.3)}else{score++;beep(700,.08)}}if(o.y>500)o.dead=1});
+    items=items.filter(o=>!o.dead);$('#hs').textContent=`${H.good} ${score}/${H.target}   ❤️ lives: ${lives}`;
+    if(score>=H.target){over=true;reward(4);return}
+    if(lives<=0){over=true;modal('Oh no! Try again 💪','Retry',()=>hearts(g));return}
+    raf=requestAnimationFrame(loop)})()}
+
+/* 6. WORD GAME */
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+function words(g){let wi=0;(function start(){const W=CONFIG.words[wi],w=norm(W.w);let rows=[],cur='',over=false;
+  function draw(){let h=`<p>💡 ${W.hint}</p><div class="wg">`;
+    for(let r=0;r<6;r++){const gs=rows[r]||(r==rows.length?cur:'');h+='<div>';for(let k=0;k<w.length;k++){const L=gs[k]||'';const c=rows[r]?(L==w[k]?'g':w.includes(L)?'y':'n'):'';h+=`<span class="wc ${c}">${L}</span>`}h+='</div>'}
+    h+='</div><div class="kb">'+['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(r=>'<div>'+[...r].map(l=>`<button>${l}</button>`).join('')+'</div>').join('')+'<div><button>ENTER</button><button>⌫</button></div></div>';
+    g.innerHTML=h;g.querySelectorAll('.kb button').forEach(b=>b.onclick=()=>key(b.textContent))}
+  function key(k){if(over)return;
+    if(k=='⌫'||k=='BACKSPACE')cur=cur.slice(0,-1);
+    else if(k=='ENTER'){if(cur.length<w.length)return;rows.push(cur);cur='';
+      if(rows[rows.length-1]==w){over=true;draw();confetti();beep(900,.3);return modal(`<p>${W.msg}</p>`,'Next ➜',()=>{wi++;wi<CONFIG.words.length?start():reward(5)})}
+      if(rows.length==6){over=true;draw();return modal(`The word was <b>${w}</b>`,'Retry',start)}}
+    else if(/^[A-Z]$/.test(k)&&cur.length<w.length)cur+=k;
+    draw()}
+  keyHandler=e=>key(e.key.toUpperCase());draw()})()}
+
+/* THEME SONG (browsers only allow sound after the first tap, so it starts on her first tap) */
+const bgm=new Audio(CONFIG.music);bgm.loop=true;bgm.volume=.5;let musicOn=true,started=false;
+document.addEventListener('pointerdown',e=>{if(started||e.target.id=='music')return;started=true;if(musicOn)bgm.play().catch(()=>{})});
+$('#music').onclick=e=>{started=true;musicOn=!musicOn;musicOn?bgm.play().catch(()=>{}):bgm.pause();e.target.textContent=musicOn?'🎵':'🔇'};
+
+/* FINAL SCREEN: love message + sensational words + drawing space */
+function finale(){stopLoop();confetti();
+  stage.innerHTML=`<h2 class="fin">${CONFIG.finaleTitle}</h2><p>${CONFIG.finaleText.join('<br>')}</p><div>${CONFIG.finaleWords.map(w=>`<span class="wd">${w}</span>`).join('')}</div>
+  <p>${CONFIG.finaleDraw}</p><canvas id="dc" width="320" height="320"></canvas>
+  <div><input type="color" id="dcol" value="#ff4d8d"><button class="btn" id="dclr">Clear</button><button class="btn" id="dhome">Home</button></div>`;
+  const cv=$('#dc'),x=cv.getContext('2d');let dr=false;
+  const blank=()=>{x.fillStyle='#fff';x.fillRect(0,0,320,320)};blank();x.lineWidth=4;x.lineCap='round';
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height]};
+  cv.onpointerdown=e=>{dr=true;x.strokeStyle=$('#dcol').value;x.beginPath();x.moveTo(...pt(e));x.lineTo(...pt(e));x.stroke()};
+  cv.onpointermove=e=>{if(dr){x.lineTo(...pt(e));x.stroke()}};cv.onpointerup=cv.onpointerleave=()=>dr=false;
+  $('#dclr').onclick=blank;$('#dhome').onclick=home}
+
+home();
+</script></body></html>
